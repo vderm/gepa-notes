@@ -9,6 +9,7 @@ from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
 from models import generator_model, get_judge_model
+from run_logging import wrap_callback, wrap_metrics
 
 load_dotenv()
 
@@ -18,8 +19,8 @@ def main():
     optimizer_model = "gpt-4o-mini" if use_gpt else get_judge_model()
     judge_label = "gpt-4o-mini" if use_gpt else "gemma4:e4b (Ollama)"
 
-    metrics = build_metrics()
-    callback = make_generator_callback(generator_model)
+    metrics = wrap_metrics(build_metrics())
+    callback = wrap_callback(make_generator_callback(generator_model))
 
     initial_prompt = Prompt(
         text_template="Answer the following question.",
