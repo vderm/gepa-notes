@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
-from models import generator_model, get_judge_model
+from models import generator_model, get_rewriter_model
 from run_logging import wrap_callback, wrap_metrics
 
 load_dotenv()
@@ -16,8 +16,9 @@ load_dotenv()
 
 def main():
     use_gpt = os.getenv("USE_GPT_JUDGE", "false").lower() == "true"
-    optimizer_model = "gpt-4o-mini" if use_gpt else get_judge_model()
-    judge_label = "gpt-4o-mini" if use_gpt else "gemma4:e4b (Ollama)"
+    rewriter = get_rewriter_model()
+    rewriter_label = "gpt-4o-mini" if use_gpt else os.getenv("REWRITER_MODEL", "gemma4:e2b")
+    judge_label = "gpt-4o-mini" if use_gpt else os.getenv("JUDGE_MODEL", "gemma4:e2b")
 
     metrics = wrap_metrics(build_metrics())
     callback = wrap_callback(make_generator_callback(generator_model))
@@ -29,7 +30,7 @@ def main():
     optimizer = PromptOptimizer(
         model_callback=callback,
         metrics=metrics,
-        optimizer_model=optimizer_model,
+        optimizer_model=rewriter,
         algorithm=GEPA(
             iterations=3,
             pareto_size=2,
@@ -38,9 +39,9 @@ def main():
     )
 
     print("Starting GEPA prompt optimization...")
-    print("  Generator : gemma4:e2b (Ollama)")
+    print(f"  Generator : {os.getenv('GENERATOR_MODEL', 'gemma4:e2b')}")
     print(f"  Judge     : {judge_label}")
-    print(f"  Rewriter  : {judge_label}")
+    print(f"  Rewriter  : {rewriter_label}")
     print(f"  Goldens   : {len(GOLDENS)}")
     print()
 
