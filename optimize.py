@@ -7,7 +7,7 @@ from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
 from models import get_generator_model, get_rewriter_model, model_labels
-from run_logging import wrap_callback, wrap_metrics
+from run_logging import wrap_callback, wrap_metrics, wrap_rewriter, log_report
 
 load_dotenv()
 
@@ -31,6 +31,7 @@ def main():
             minibatch_size=4,
         ),
     )
+    wrap_rewriter(optimizer)
 
     print("Starting GEPA prompt optimization...")
     print(f"  Generator : {labels['generator']}")
@@ -43,6 +44,8 @@ def main():
         prompt=initial_prompt,
         goldens=GOLDENS,
     )
+
+    log_report(optimizer.optimization_report)
 
     print("\n--- Optimization complete ---")
     print(f"Best prompt:\n{best_prompt.text_template}")
