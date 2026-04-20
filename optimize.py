@@ -1,5 +1,3 @@
-import os
-
 from deepeval.optimizer import PromptOptimizer
 from deepeval.optimizer.algorithms.gepa import GEPA
 from deepeval.prompt.prompt import Prompt
@@ -8,20 +6,16 @@ from dotenv import load_dotenv
 from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
-from models import generator_model, get_rewriter_model
+from models import get_generator_model, get_rewriter_model, model_labels
 from run_logging import wrap_callback, wrap_metrics
 
 load_dotenv()
 
 
 def main():
-    use_gpt = os.getenv("USE_GPT_JUDGE", "false").lower() == "true"
-    rewriter = get_rewriter_model()
-    rewriter_label = "gpt-4o-mini" if use_gpt else os.getenv("REWRITER_MODEL", "gemma4:e2b")
-    judge_label = "gpt-4o-mini" if use_gpt else os.getenv("JUDGE_MODEL", "gemma4:e2b")
-
+    labels = model_labels()
     metrics = wrap_metrics(build_metrics())
-    callback = wrap_callback(make_generator_callback(generator_model))
+    callback = wrap_callback(make_generator_callback(get_generator_model()))
 
     initial_prompt = Prompt(
         text_template="Answer the following question.",
@@ -30,7 +24,7 @@ def main():
     optimizer = PromptOptimizer(
         model_callback=callback,
         metrics=metrics,
-        optimizer_model=rewriter,
+        optimizer_model=get_rewriter_model(),
         algorithm=GEPA(
             iterations=3,
             pareto_size=2,
@@ -39,9 +33,9 @@ def main():
     )
 
     print("Starting GEPA prompt optimization...")
-    print(f"  Generator : {os.getenv('GENERATOR_MODEL', 'gemma4:e2b')}")
-    print(f"  Judge     : {judge_label}")
-    print(f"  Rewriter  : {rewriter_label}")
+    print(f"  Generator : {labels['generator']}")
+    print(f"  Judge     : {labels['judge']}")
+    print(f"  Rewriter  : {labels['rewriter']}")
     print(f"  Goldens   : {len(GOLDENS)}")
     print()
 

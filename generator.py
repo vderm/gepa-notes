@@ -1,9 +1,9 @@
 from deepeval.dataset.golden import Golden
-from deepeval.models import OllamaModel
+from deepeval.models.base_model import DeepEvalBaseLLM
 from deepeval.prompt.prompt import Prompt
 
 
-def make_generator_callback(model: OllamaModel):
+def make_generator_callback(model: DeepEvalBaseLLM):
     """
     Returns a ModelCallback compatible with PromptOptimizer.
 
