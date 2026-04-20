@@ -7,7 +7,7 @@ from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
 from models import get_generator_model, get_rewriter_model, model_labels
-from run_logging import wrap_callback, wrap_metrics, wrap_rewriter, log_report
+from run_logging import log_report, wrap_callback, wrap_metrics, wrap_rewriter
 
 load_dotenv()
 
