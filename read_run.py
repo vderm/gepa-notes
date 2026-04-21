@@ -23,7 +23,7 @@ def latest_run() -> Path:
 
 def load(path: Path) -> list[dict]:
     with path.open() as f:
-        return [json.loads(l) for l in f if l.strip()]
+        return [json.loads(line) for line in f if line.strip()]
 
 
 def show_generate(r: dict) -> None:
@@ -46,7 +46,7 @@ def show_rewrite(r: dict) -> None:
     print(f"  before  : {r['prompt_before']!r}")
     print(f"  after   : {r['prompt_after']!r}")
     fb = r.get("feedback", "")
-    lines = [l for l in fb.split("\n---\n") if l.strip()]
+    lines = [chunk for chunk in fb.split("\n---\n") if chunk.strip()]
     print(f"  feedback ({len(lines)} reasons):")
     for i, line in enumerate(lines, 1):
         print(f"    [{i}] {line[:160].strip()}")
@@ -63,7 +63,7 @@ def show_report(r: dict) -> None:
         print(f"  {c['id']:8}  {parent:8}  {c['status']:10}  {mean}  {c['prompt']!r}")
     if r["accepted_iterations"]:
         print()
-        print(f"  Accepted iterations:")
+        print("  Accepted iterations:")
         for it in r["accepted_iterations"]:
             print(f"    {it['parent_id']} -> {it['child_id']}  "
                   f"{it['score_before']:.4f} -> {it['score_after']:.4f}  "

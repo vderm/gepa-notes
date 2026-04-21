@@ -7,13 +7,19 @@ from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
 from models import get_generator_model, get_rewriter_model, model_labels
-from run_logging import log_report, log_run_config, wrap_callback, wrap_metrics, wrap_rewriter
+from run_logging import (
+    log_report,
+    log_run_config,
+    wrap_callback,
+    wrap_metrics,
+    wrap_rewriter,
+)
 
 load_dotenv()
 
 
-ITERATIONS = 3
-PARETO_SIZE = 2
+ITERATIONS = 6
+PARETO_SIZE = 4
 MINIBATCH_SIZE = 4
 INITIAL_PROMPT = "Answer the following question."
 

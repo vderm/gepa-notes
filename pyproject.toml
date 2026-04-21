@@ -4,6 +4,12 @@ version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
     "deepeval>=2.0",
+    "mlx-lm>=0.22",
     "ollama>=0.4",
     "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.11",
 ]
