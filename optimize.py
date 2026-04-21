@@ -18,9 +18,9 @@ from run_logging import (
 load_dotenv()
 
 
-ITERATIONS = 6
-PARETO_SIZE = 4
-MINIBATCH_SIZE = 4
+ITERATIONS = 8
+PARETO_SIZE = 3
+MINIBATCH_SIZE = 5
 INITIAL_PROMPT = "Answer the following question."
 
 
