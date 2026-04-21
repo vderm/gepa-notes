@@ -7,9 +7,15 @@ from generator import make_generator_callback
 from goldens import GOLDENS
 from metrics import build_metrics
 from models import get_generator_model, get_rewriter_model, model_labels
-from run_logging import log_report, wrap_callback, wrap_metrics, wrap_rewriter
+from run_logging import log_report, log_run_config, wrap_callback, wrap_metrics, wrap_rewriter
 
 load_dotenv()
+
+
+ITERATIONS = 3
+PARETO_SIZE = 2
+MINIBATCH_SIZE = 4
+INITIAL_PROMPT = "Answer the following question."
 
 
 def main():
@@ -17,21 +23,27 @@ def main():
     metrics = wrap_metrics(build_metrics())
     callback = wrap_callback(make_generator_callback(get_generator_model()))
 
-    initial_prompt = Prompt(
-        text_template="Answer the following question.",
-    )
+    initial_prompt = Prompt(text_template=INITIAL_PROMPT)
 
     optimizer = PromptOptimizer(
         model_callback=callback,
         metrics=metrics,
         optimizer_model=get_rewriter_model(),
         algorithm=GEPA(
-            iterations=3,
-            pareto_size=2,
-            minibatch_size=4,
+            iterations=ITERATIONS,
+            pareto_size=PARETO_SIZE,
+            minibatch_size=MINIBATCH_SIZE,
         ),
     )
     wrap_rewriter(optimizer)
+    log_run_config(
+        labels=labels,
+        initial_prompt=INITIAL_PROMPT,
+        n_goldens=len(GOLDENS),
+        iterations=ITERATIONS,
+        pareto_size=PARETO_SIZE,
+        minibatch_size=MINIBATCH_SIZE,
+    )
 
     print("Starting GEPA prompt optimization...")
     print(f"  Generator : {labels['generator']}")

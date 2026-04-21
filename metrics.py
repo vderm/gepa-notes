@@ -9,10 +9,16 @@ def build_metrics():
 
     correctness = GEval(
         name="Correctness",
-        criteria="Does the actual output correctly and accurately answer the input question?",
+        criteria=(
+            "Evaluate whether the actual output is appropriate given the input and expected output. "
+            "If the expected output is empty or null, the model should return an empty response or "
+            "say it cannot answer — any invented or hallucinated content must be penalized heavily. "
+            "If the expected output is a real answer, the actual output should be correct and accurate."
+        ),
         evaluation_params=[
             LLMTestCaseParams.INPUT,
             LLMTestCaseParams.ACTUAL_OUTPUT,
+            LLMTestCaseParams.EXPECTED_OUTPUT,
         ],
         model=judge,
         threshold=0.5,

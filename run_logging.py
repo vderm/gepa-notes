@@ -31,6 +31,30 @@ def _get_log_path() -> Path:
     return _log_path
 
 
+def log_run_config(
+    labels: dict,
+    initial_prompt: str,
+    n_goldens: int,
+    iterations: int,
+    pareto_size: int,
+    minibatch_size: int,
+) -> None:
+    """Writes a config record as the first line of the log file."""
+    if not ENABLED:
+        return
+    _append({
+        "event": "config",
+        "models": labels,
+        "initial_prompt": initial_prompt,
+        "n_goldens": n_goldens,
+        "gepa": {
+            "iterations": iterations,
+            "pareto_size": pareto_size,
+            "minibatch_size": minibatch_size,
+        },
+    })
+
+
 def _append(record: dict) -> None:
     path = _get_log_path()
     with path.open("a") as f:
